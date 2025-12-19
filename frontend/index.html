@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Credit Checker</title>
+  
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(120deg, #74ebd5, #9face6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      width: 350px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    #result {
+      margin-top: 15px;
+      font-size: 18px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .good {
+      color: green;
+    }
+
+    .bad {
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card">
+  
+  <h2>💳Credit Checker</h2>
+
+  <label>Installment as % of Income</label>
+  <input id="installment" type="number" placeholder="e.g. 40">
+
+  <label>Other Debtors</label>
+  <select id="debtors">
+    <option value="none">None</option>
+    <option value="guarantor">Guarantor</option>
+    <option value="co-applicant">Co-applicant</option>
+  </select>
+
+  <label>Credit History</label>
+  <select id="history">
+    <option value="critical">Critical</option>
+    <option value="existing paid">Existing Paid</option>
+    <option value="no credits">No Credits</option>
+    <option value="all paid">All Paid</option>
+  </select>
+
+  <label>Credit Amount</label>
+  <input id="amount" type="number" placeholder="e.g. 12000">
+
+  <button onclick="predict()">Check Credit</button>
+
+  <p id="result"></p>
+</div>
+
+<script>
+function predict() {
+  fetch("http://127.0.0.1:5000/predict", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      installment_as_income_perc: Number(document.getElementById("installment").value),
+      other_debtors: document.getElementById("debtors").value,
+      credit_history: document.getElementById("history").value,
+      credit_amount: Number(document.getElementById("amount").value)
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const result = document.getElementById("result");
+    if (data.creditworthy === 1) {
+      result.innerHTML = "❌ <span class='bad'>Not Creditworthy</span><br>Probability: " + data.probability;
+    } else {
+      result.innerHTML = "✅ <span class='good'>Creditworthy</span><br>Probability: " + data.probability;
+    }
+  })
+  .catch(err => {
+    document.getElementById("result").innerText = "Server error!";
+  });
+}
+</script>
+
+</body>
+</html>
